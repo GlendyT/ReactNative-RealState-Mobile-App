@@ -12,13 +12,14 @@ const Filters = () => {
   const handleCategory = (category: string) => {
     if (selectedCategory === category) {
       setSelectedCategory("All");
-      router.setParams({ filter: undefined });
+      router.setParams({ filter: "" });
       return;
     }
 
     setSelectedCategory(category);
     router.setParams({ filter: category });
   };
+
   return (
     <ScrollView
       horizontal
@@ -32,7 +33,7 @@ const Filters = () => {
           className={`flex flex-col items-start mr-4 px-4 py-2 rounded-full  ${
             selectedCategory === item.category
               ? "bg-primary-300"
-              : "bg-gray-100 border border-primary-200"
+              : "bg-primary-100 border border-primary-200"
           }`}
         >
           <Text
@@ -42,7 +43,7 @@ const Filters = () => {
                 : "text-black-300 font-rubik"
             }`}
           >
-            {item.title}{" "}
+            {item.title}
           </Text>
         </TouchableOpacity>
       ))}
