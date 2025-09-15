@@ -23,7 +23,7 @@ const SignIn = () => {
     const result = await login();
 
     if (result) {
-      refetch();
+      refetch({});
     } else {
       Alert.alert("Login failed. Please try again.");
     }

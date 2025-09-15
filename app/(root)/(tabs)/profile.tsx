@@ -38,7 +38,7 @@ const SettingsItem = ({
       <Text
         className={`text-lg font-rubik-medium text-black-300  ${textStyle}`}
       >
-        {title}{" "}
+        {title}
       </Text>
     </View>
 
@@ -49,12 +49,14 @@ const SettingsItem = ({
 const Profile = () => {
   const { user, refetch } = useGlobalContext();
 
+
+
   const handleLogout = async () => {
     const result = await logout();
 
     if (result) {
       Alert.alert("Logged out successfully");
-      refetch();
+      refetch({});
     } else {
       Alert.alert("Failed to log out");
     }

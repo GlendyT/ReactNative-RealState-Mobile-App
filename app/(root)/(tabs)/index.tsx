@@ -25,6 +25,8 @@ export default function Index() {
   const { data: latestProperties, loading: latestPropertiesLoading } =
     useAppwrite({ fn: getLatestProperties });
 
+
+
   const {
     data: properties,
     loading,
@@ -35,6 +37,7 @@ export default function Index() {
     skip: true,
   });
 
+
   useEffect(() => {
     refetch({ filter: params.filter!, query: params.query!, limit: 6 });
   }, [params.filter, params.query]);
@@ -42,6 +45,7 @@ export default function Index() {
   const handleCardPress = (id: string) => router.push(`/properties/${id}`);
   return (
     <SafeAreaView className="bg-white h-full">
+     
       <FlatList
         data={properties}
         renderItem={({ item }) => (
