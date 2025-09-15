@@ -2,7 +2,7 @@ import icons from "@/constants/icons";
 import images from "@/constants/images";
 import { login } from "@/lib/appwrite";
 import { useGlobalContext } from "@/lib/global-provider";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import React from "react";
 import {
   Alert,
@@ -15,7 +15,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const SignIn = () => {
-  const { refetch, loading, isLoggedIn } = useGlobalContext();
+  const { loading, isLoggedIn, refetch } = useGlobalContext();
 
   if (!loading && isLoggedIn) return <Redirect href="/" />;
 
@@ -23,7 +23,10 @@ const SignIn = () => {
     const result = await login();
 
     if (result) {
-      refetch({});
+      // Refetch user data to update global state
+      await refetch();
+      // Redirect to the home screen
+      router.replace("/");
     } else {
       Alert.alert("Login failed. Please try again.");
     }
