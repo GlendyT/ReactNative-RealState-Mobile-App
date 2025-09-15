@@ -6,7 +6,7 @@ import {
   Client,
   Databases,
   OAuthProvider,
-  Query,
+  Query
 } from "react-native-appwrite";
 
 export const config = {
@@ -52,14 +52,11 @@ export async function login() {
     if (browserResult.type !== "success") throw new Error("Fail to login");
 
     const url = new URL(browserResult.url);
-
     const secret = url.searchParams.get("secret")?.toString();
     const userId = url.searchParams.get("userId")?.toString();
-
     if (!secret || !userId) throw new Error("Fail to login");
 
     const session = await account.createSession(userId, secret);
-
     if (!session) throw new Error("Fail to create a session");
 
     return true;
@@ -81,15 +78,16 @@ export async function logout() {
 
 export async function getCurrentUser() {
   try {
-    const response = await account.get();
+    const result = await account.get();
 
-    if (response.$id) {
-      const userAvatar = avatar.getInitials(response.name);
+    if (result.$id) {
+      const userAvatar = avatar.getInitials(result.name);
       return {
-        ...response,
+        ...result,
         avatar: userAvatar.toString(),
       };
     }
+    return null;
   } catch (error) {
     console.error(error);
     return null;
@@ -146,5 +144,55 @@ export async function getProperties({
   } catch (error) {
     console.error(error);
     return [];
+  }
+}
+
+export async function getPropertyById({ id }: { id: string }) {
+  try {
+    const result = await databases.getDocument(
+      config.databaseId!,
+      config.propertiesCollectionId!,
+      id
+    );
+
+    // Fetch related documents
+    const [agent, reviews, gallery] = await Promise.all([
+      // Get agent
+      result.agent ? databases.getDocument(
+        config.databaseId!,
+        config.agentsCollectionId!,
+        result.agent
+      ) : null,
+      // Get reviews
+      result.reviews?.length > 0 ? Promise.all(
+        result.reviews.map((reviewId: string) =>
+          databases.getDocument(
+            config.databaseId!,
+            config.reviewsCollectionId!,
+            reviewId
+          )
+        )
+      ) : [],
+      // Get gallery
+      result.gallery?.length > 0 ? Promise.all(
+        result.gallery.map((galleryId: string) =>
+          databases.getDocument(
+            config.databaseId!,
+            config.galleriesCollectionId!,
+            galleryId
+          )
+        )
+      ) : []
+    ]);
+
+    return {
+      ...result,
+      agent,
+      reviews: reviews || [],
+      gallery: gallery || []
+    };
+  } catch (error) {
+    console.error(error);
+    return null;
   }
 }

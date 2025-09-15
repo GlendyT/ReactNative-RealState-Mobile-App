@@ -26,7 +26,7 @@ const TabIcon = ({
           : "text-black-200 font-rubik"
       } text-xs text-center w-full mt-1 `}
     >
-      {title}{" "}
+      {title}
     </Text>
   </View>
 );

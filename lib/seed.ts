@@ -109,6 +109,7 @@ async function seed() {
 
     // Seed Reviews
     const reviews = [];
+    
     for (let i = 1; i <= 20; i++) {
       const review = await databases.createDocument(
         config.databaseId!,
