@@ -30,8 +30,8 @@ export default function Explore() {
   });
 
   useEffect(() => {
-    refetch({ filter: params.filter!, query: params.query!, limit: 20 });
-  }, [params.filter, params.query]);
+    refetch({ filter: params.filter || '', query: params.query || '', limit: 20 });
+  }, [params.filter, params.query, refetch]);
 
   const handleCardPress = (id: string) => router.push(`/properties/${id}`);
   return (

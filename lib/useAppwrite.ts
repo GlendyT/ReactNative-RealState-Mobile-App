@@ -11,7 +11,7 @@ interface UseAppwriteReturn<T, P> {
   data: T | null;
   loading: boolean;
   error: string | null;
-  refetch: (newParams: P) => Promise<void>;
+  refetch: (newParams?: P) => Promise<void>;
 }
 
 export const useAppwrite = <T, P extends Record<string, string | number>>({
@@ -27,6 +27,7 @@ export const useAppwrite = <T, P extends Record<string, string | number>>({
     async (fetchParams: P) => {
       setLoading(true);
       setError(null);
+      setData(null); // Limpiar datos inmediatamente
 
       try {
         const result = await fn(fetchParams);
@@ -35,7 +36,10 @@ export const useAppwrite = <T, P extends Record<string, string | number>>({
         const errorMessage =
           err instanceof Error ? err.message : "An unknown error occurred";
         setError(errorMessage);
-        Alert.alert("Error", errorMessage);
+        // No mostrar alert para errores de autenticación
+        if (!errorMessage.includes("missing scopes") && !errorMessage.includes("guests")) {
+          Alert.alert("Error", errorMessage);
+        }
       } finally {
         setLoading(false);
       }
@@ -49,7 +53,7 @@ export const useAppwrite = <T, P extends Record<string, string | number>>({
     }
   }, []);
 
-  const refetch = async (newParams: P) => await fetchData(newParams);
+  const refetch = async (newParams?: P) => await fetchData(newParams || params);
 
   return { data, loading, error, refetch };
 };

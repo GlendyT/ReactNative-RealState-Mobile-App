@@ -6,7 +6,7 @@ import {
   Client,
   Databases,
   OAuthProvider,
-  Query
+  Query,
 } from "react-native-appwrite";
 
 export const config = {
@@ -52,11 +52,14 @@ export async function login() {
     if (browserResult.type !== "success") throw new Error("Fail to login");
 
     const url = new URL(browserResult.url);
+
     const secret = url.searchParams.get("secret")?.toString();
     const userId = url.searchParams.get("userId")?.toString();
+
     if (!secret || !userId) throw new Error("Fail to login");
 
     const session = await account.createSession(userId, secret);
+
     if (!session) throw new Error("Fail to create a session");
 
     return true;
@@ -78,18 +81,18 @@ export async function logout() {
 
 export async function getCurrentUser() {
   try {
-    const result = await account.get();
+    const response = await account.get();
 
-    if (result.$id) {
-      const userAvatar = avatar.getInitials(result.name);
+    if (response.$id) {
+      const userAvatar = avatar.getInitials(response.name);
       return {
-        ...result,
+        ...response,
         avatar: userAvatar.toString(),
       };
     }
     return null;
   } catch (error) {
-    console.error(error);
+    // Si no hay sesión activa, retornar null sin mostrar error
     return null;
   }
 }

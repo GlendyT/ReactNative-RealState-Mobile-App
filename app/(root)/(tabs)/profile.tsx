@@ -49,14 +49,12 @@ const SettingsItem = ({
 const Profile = () => {
   const { user, refetch } = useGlobalContext();
 
-
-
   const handleLogout = async () => {
     const result = await logout();
 
     if (result) {
       Alert.alert("Logged out successfully");
-      refetch({});
+      await refetch();
     } else {
       Alert.alert("Failed to log out");
     }
